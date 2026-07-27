@@ -46,27 +46,6 @@ network-monitor/
 └── pom.xml
 ```
 
-## Running Locally (with your own MySQL)
-
-1. Create a MySQL 8 instance (or use the one from `docker-compose.yml` alone: `docker compose up mysql`).
-2. Set environment variables (or edit `application.properties` defaults):
-   ```
-   DB_HOST=localhost
-   DB_PORT=3306
-   DB_NAME=network_monitor_db
-   DB_USERNAME=root
-   DB_PASSWORD=root
-   ```
-3. Run:
-   ```bash
-   mvn spring-boot:run
-   ```
-4. The app starts on `http://localhost:8080`, creates the schema, and seeds sample data.
-
-## Running with Docker Compose (recommended)
-
-```bash
-docker compose up --build
 ```
 
 This starts MySQL and the Spring Boot app together. The app waits for MySQL's
@@ -78,8 +57,7 @@ To stop:
 docker compose down        # keep the mysql volume (data persists)
 docker compose down -v     # also remove the mysql volume
 ```
-
-## Sample Users (seeded by data.sql)
+ Sample Users (seeded by data.sql)
 
 | Username   | Password       | Role         |
 |------------|----------------|--------------|
@@ -87,11 +65,10 @@ docker compose down -v     # also remove the mysql volume
 | `jdoe`     | `user123`      | ROLE_USER    |
 | `operator` | `operator123`  | ROLE_USER    |
 
-## API Reference
 
 All endpoints except `/api/auth/**` require a JWT in the `Authorization: Bearer <token>` header.
 
-### Auth
+ Auth
 
 | Method | Endpoint             | Description          |
 |--------|-----------------------|----------------------|
@@ -124,14 +101,8 @@ Response:
   "username": "admin",
   "role": "ROLE_ADMIN"
 }
-```
 
-Use the token on subsequent requests:
-```
-Authorization: Bearer eyJhbGciOi...
-```
-
-### Devices
+ Devices
 
 | Method | Endpoint             | Description          |
 |--------|-----------------------|----------------------|
@@ -141,7 +112,7 @@ Authorization: Bearer eyJhbGciOi...
 | PUT    | `/api/devices/{id}`    | Update a device         |
 | DELETE | `/api/devices/{id}`    | Remove a device         |
 
-**Create device**
+Create device
 ```json
 POST /api/devices
 {
@@ -161,15 +132,6 @@ POST /api/devices
 | GET    | `/api/stats/device/{deviceId}`          | Last 50 readings for a device           |
 | GET    | `/api/stats/device/{deviceId}/latest`   | Most recent reading for a device         |
 
-### Alerts
-
-| Method | Endpoint                       | Description                    |
-|--------|---------------------------------|---------------------------------|
-| GET    | `/api/alerts`                    | All alerts                       |
-| GET    | `/api/alerts/active`             | Only unresolved alerts            |
-| GET    | `/api/alerts/device/{deviceId}`  | Alerts for a specific device       |
-| PUT    | `/api/alerts/{id}/resolve`       | Mark an alert as resolved           |
-
 ## How the Simulator Works
 
 Every `simulator.interval-ms` milliseconds (default 15s), `DeviceSimulatorService`
@@ -183,26 +145,5 @@ loops over every device in the database and:
    that device, to avoid alert spam
 4. Occasionally flips a device offline/online at random, to simulate real-world flakiness
 
-You can tune this via environment variables:
-```
-SIMULATOR_INTERVAL_MS=15000
-SIMULATOR_ENABLED=true
-```
 
-## Configuration Notes
 
-- `spring.jpa.hibernate.ddl-auto=create` rebuilds the schema fresh on every
-  restart, so `data.sql` always applies cleanly. This is convenient for a
-  demo/sample project — switch it to `update` if you want data to persist
-  across restarts (and remove/adjust `data.sql` accordingly).
-- JWT secret and expiration are configurable via `JWT_SECRET` and
-  `JWT_EXPIRATION_MS` — change the secret before deploying anywhere real.
-
-## Opening in VS Code
-
-1. Unzip the project.
-2. Open the folder in VS Code.
-3. Install the "Extension Pack for Java" and "Spring Boot Extension Pack" if prompted.
-4. Either run `docker compose up --build` from the integrated terminal, or
-   run `NetworkMonitorApplication.java` directly (make sure a MySQL instance
-   is reachable per the environment variables above).
